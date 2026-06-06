@@ -1,0 +1,21 @@
+# Large data folders
+data/
+uploads/
+results/
+models/*.pth
+frames/
+
+# Dataset folders
+Shoplifting/
+Testing_Normal_Videos/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db

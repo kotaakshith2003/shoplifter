@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoplifting Detection System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            border: 2px dashed #3498db;
+            padding: 40px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .upload-section:hover {
+            background-color: #ebf5fb;
+        }
+        #videoInput {
+            display: none;
+        }
+        .btn {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:disabled {
+            background-color: #bdc3c7;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .alert-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .alert-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .loading {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Shoplifting Detection System</h1>
+        
+        <div class="upload-section" onclick="document.getElementById('videoInput').click()">
+            <p id="uploadText">Click or Drag & Drop Video here to Analyze</p>
+            <input type="file" id="videoInput" accept="video/*">
+        </div>
+
+        <div style="text-align: center;">
+            <button id="analyzeBtn" class="btn" disabled>Analyze Video</button>
+        </div>
+
+        <div class="loading" id="loader">
+            <p>Processing video frames... This may take a minute.</p>
+        </div>
+
+        <div id="result">
+            <h2 id="resultTitle"></h2>
+            <p id="resultDetails"></p>
+        </div>
+    </div>
+
+    <script>
+        const videoInput = document.getElementById('videoInput');
+        const uploadText = document.getElementById('uploadText');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loader = document.getElementById('loader');
+        const resultDiv = document.getElementById('result');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDetails = document.getElementById('resultDetails');
+
+        videoInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                uploadText.textContent = `Selected: ${e.target.files[0].name}`;
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            const formData = new FormData();
+            formData.append('video', videoInput.files[0]);
+
+            analyzeBtn.disabled = true;
+            loader.style.display = 'block';
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                loader.style.display = 'none';
+                resultDiv.style.display = 'block';
+
+                if (data.detected) {
+                    resultDiv.className = 'alert-danger';
+                    resultTitle.textContent = '🚨 Shoplifting Detected!';
+                    resultDetails.textContent = `Anomaly detected with a confidence score of ${(data.max_score * 100).toFixed(1)}%.`;
+                } else {
+                    resultDiv.className = 'alert-success';
+                    resultTitle.textContent = '✅ No Anomaly Detected';
+                    resultDetails.textContent = 'The video appears to show normal behavior.';
+                }
+            } catch (error) {
+                loader.style.display = 'none';
+                alert('Error analyzing video. Please check if the server is running.');
+                analyzeBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
